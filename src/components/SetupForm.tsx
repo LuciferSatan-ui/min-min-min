@@ -16,11 +16,18 @@ export default function SetupForm({ onComplete }: { onComplete: () => void }) {
     }
     setBusy(true);
     try {
-      localStorage.setItem(LS_KEYS.pairCode, pairCode.trim());
+localStorage.setItem(LS_KEYS.pairCode, pairCode.trim());
       localStorage.setItem(LS_KEYS.userId, role === "me" ? "user1" : "user2");
       localStorage.setItem(LS_KEYS.userName, userName.trim());
-
+      try {
+        await fetch(`${import.meta.env.VITE_API_URL || ""}/api/profile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-pair-code": pairCode.trim(), "x-user-id": role === "me" ? "user1" : "user2" },
+          body: JSON.stringify({ name: userName.trim() }),
+        });
+      } catch {}
       onComplete();
+
     } finally {
       setBusy(false);
     }

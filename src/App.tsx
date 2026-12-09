@@ -36,7 +36,8 @@ export default function App() {
 
   if (!configured) {
     return (
-      <div className="app">
+<div className="app" style={{ paddingBottom: 80 }}>
+
 <div className="topline" style={{ marginTop: 12 }}>
 
           <div className="logo">
@@ -50,9 +51,7 @@ export default function App() {
           <p className="subtitle">Налаштуйте приватний доступ для пари.</p>
         </header>
         <SetupForm onComplete={() => window.location.reload()} />
-        <p className="footnote">
-          Кольорові кружечки вгорі перемикають дизайн.
-        </p>
+        
       </div>
     );
   }
