@@ -1,6 +1,12 @@
 export async function onRequestPost(context) {
   const { userId } = context.data;
-  const { endpoint, p256dh, auth } = await context.request.json();
+  let body;
+  try {
+    body = JSON.parse(await context.request.text());
+  } catch {
+    return Response.json({ error: "Невірний JSON" }, { status: 400 });
+  }
+  const { endpoint, p256dh, auth } = body;
   if (!endpoint || !p256dh || !auth) {
     return new Response(JSON.stringify({ error: "endpoint/p256dh/auth обов'язкові" }), {
       status: 400,
