@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+
 import { type Theme } from "./types";
 import ThemeToggle from "./components/ThemeToggle";
 import BottomNav from "./components/BottomNav";

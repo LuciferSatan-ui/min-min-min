@@ -35,7 +35,8 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
       });
-      const sub: PushSubscription = {
+      const sub = {
+
         endpoint: subscription.endpoint,
         keys: {
           p256dh: btoa(
