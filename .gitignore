@@ -7,3 +7,14 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Секрети / середовище (ніколи не комітьте реальні ключі)
+.env
+.env.local
+.env.*.local
+*.env
+
+# D1 / wrangler стан
+.wrangler/state/
+.d1/
+*.sqlite

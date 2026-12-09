@@ -1,9 +1,17 @@
 name = "min-min-min"
 compatibility_date = "2026-12-09"
 
+[observability]
+enabled = true
+
 [pages]
-build_command = ""
-build_output = "."
+build_command = "npm run build"
+build_output = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "min-min-min"
+database_id = ""
 
 [vars]
 APP_TITLE = "Наш маленький куточок"

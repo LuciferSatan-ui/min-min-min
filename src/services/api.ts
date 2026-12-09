@@ -1,0 +1,135 @@
+import { type RequestEvent, type ShoppingItem, type RequestKind } from "../types";
+
+const API_BASE = import.meta.env.VITE_API_URL || "";
+const LS_KEYS = {
+  requests: "minminmin:requests",
+  items: "minminmin:items",
+  theme: "minminmin:theme",
+  meName: "minminmin:meName",
+  herName: "minminmin:herName",
+  pairCode: "minminmin:pairCode",
+  userId: "minminmin:userId",
+  userName: "minminmin:userName",
+};
+
+function nowIso() {
+  return new Date().toISOString();
+}
+function uid() {
+  return `${nowIso()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function authHeaders() {
+  const h: Record<string, string> = {};
+  const pairCode = localStorage.getItem(LS_KEYS.pairCode);
+  const userId = localStorage.getItem(LS_KEYS.userId);
+  if (pairCode) h["x-pair-code"] = pairCode;
+  if (userId) h["x-user-id"] = userId;
+  return h;
+}
+
+async function request(path: string, opts: RequestInit = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...authHeaders(),
+    ...(opts.headers as Record<string, string>),
+  };
+  const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  return res.json();
+}
+
+export const api = {
+  async getRequests(): Promise<RequestEvent[]> {
+    try {
+      return await request("/api/requests");
+    } catch {
+      return JSON.parse(localStorage.getItem(LS_KEYS.requests) || "[]");
+    }
+  },
+  async addRequest(kind: RequestKind): Promise<RequestEvent> {
+    const event: RequestEvent = {
+      id: uid(),
+      kind,
+      author: "her",
+      createdAt: nowIso(),
+    };
+    try {
+      return await request("/api/requests", {
+        method: "POST",
+        body: JSON.stringify({ kind }),
+      });
+    } catch {
+      const list = (await this.getRequests()) || [];
+      list.push(event);
+      localStorage.setItem(LS_KEYS.requests, JSON.stringify(list));
+      return event;
+    }
+  },
+  async getItems(): Promise<ShoppingItem[]> {
+    try {
+      return await request("/api/shopping");
+    } catch {
+      return JSON.parse(localStorage.getItem(LS_KEYS.items) || "[]");
+    }
+  },
+  async addItem(name: string): Promise<ShoppingItem> {
+    const item: ShoppingItem = {
+      id: uid(),
+      name,
+      done: false,
+      author: "me",
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    };
+    try {
+      return await request("/api/shopping", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      });
+    } catch {
+      const list = (await this.getItems()) || [];
+      list.push(item);
+      localStorage.setItem(LS_KEYS.items, JSON.stringify(list));
+      return item;
+    }
+  },
+  async updateItem(id: string, patch: Partial<ShoppingItem>): Promise<ShoppingItem | null> {
+    try {
+      return await request(`/api/shopping/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+    } catch {
+      const list = (await this.getItems()) || [];
+      const idx = list.findIndex((i) => i.id === id);
+      if (idx === -1) return null;
+      list[idx] = { ...list[idx], ...patch, updatedAt: nowIso() };
+      localStorage.setItem(LS_KEYS.items, JSON.stringify(list));
+      return list[idx];
+    }
+  },
+  async deleteItem(id: string): Promise<boolean> {
+    try {
+      await request(`/api/shopping/${id}`, { method: "DELETE" });
+      return true;
+    } catch {
+      const list = (await this.getItems()) || [];
+      const next = list.filter((i) => i.id !== id);
+      localStorage.setItem(LS_KEYS.items, JSON.stringify(next));
+      return true;
+    }
+  },
+  async subscribePush(sub: { endpoint: string; p256dh: string; auth: string }): Promise<void> {
+    try {
+      await request("/api/push/subscribe", {
+        method: "POST",
+        body: JSON.stringify(sub),
+      });
+    } catch {
+      localStorage.setItem("minminmin:push", JSON.stringify(sub));
+    }
+  },
+};
+
+export { LS_KEYS, nowIso, uid };

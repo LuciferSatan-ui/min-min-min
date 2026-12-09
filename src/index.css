@@ -1,0 +1,408 @@
+/* Базові кольори — перший дизайн (збережено з МіньМіньМінь.html) */
+:root {
+  --page: #17151d;
+  --card: #24212c;
+  --card-hover: #2d2937;
+  --border: #393342;
+  --text: #f4eef5;
+  --muted: #aaa0b1;
+  --accent: #765b82;
+  --accent-hover: #8a6c97;
+  --soft: #393342;
+  --notice: #dfc1e8;
+  --shadow: rgba(0, 0, 0, 0.25);
+}
+
+/* Дизайн 2 — нічне небо */
+body[data-theme="sky"] {
+  --page: #111820;
+  --card: #1b2730;
+  --card-hover: #24343e;
+  --border: #2d3a43;
+  --text: #edf3f5;
+  --muted: #9eacb5;
+  --accent: #37616a;
+  --accent-hover: #477984;
+  --soft: #2b3943;
+  --notice: #a9d0d0;
+}
+
+/* Дизайн 3 — лісова хатинка */
+body[data-theme="forest"] {
+  --page: #151a17;
+  --card: #202923;
+  --card-hover: #2b382e;
+  --border: #354238;
+  --text: #eef1e9;
+  --muted: #a6afa3;
+  --accent: #526a50;
+  --accent-hover: #668163;
+  --soft: #303d34;
+  --notice: #bfd0b5;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+  background:
+    radial-gradient(ellipse at top, var(--card) 0, var(--page) 48%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  transition: background 0.25s, color 0.25s;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input {
+  font: inherit;
+  -webkit-appearance: none;
+}
+
+.app {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.logo-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 19px;
+}
+
+.theme-picker {
+  display: flex;
+  gap: 7px;
+}
+
+.theme-button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.theme-button[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.theme-plum {
+  background: #765b82;
+}
+.theme-sky {
+  background: #37616a;
+}
+.theme-forest {
+  background: #526a50;
+}
+header {
+  margin: 24px 0 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 7vw, 36px);
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.card {
+  margin-top: 10px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 12px 30px var(--shadow);
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.tiny-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.request-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.request-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 12px;
+  color: var(--text);
+  text-align: left;
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.request-button:hover {
+  background: var(--card-hover);
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+
+.request-button:active {
+  transform: scale(0.98);
+}
+
+.emoji {
+  font-size: 22px;
+}
+
+.status {
+  min-height: 22px;
+  margin: 12px 2px 0;
+  color: var(--notice);
+  font-size: 13px;
+  text-align: center;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.add-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 14px;
+  color: var(--text);
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  outline: none;
+  font-size: 15px;
+}
+
+.add-row input:focus {
+  border-color: var(--accent);
+}
+
+.add-row input::placeholder {
+  color: var(--muted);
+}
+
+.add-button {
+  flex: 0 0 auto;
+  padding: 0 16px;
+  color: white;
+  font-weight: 700;
+  background: var(--accent);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-size: 15px;
+}
+
+.add-button:hover {
+  background: var(--accent-hover);
+}
+
+.add-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.shopping-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  background: var(--soft);
+  border-radius: 13px;
+}
+
+.item-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+.item-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.item-action {
+  padding: 6px 8px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.item-action:hover {
+  color: var(--text);
+  background: var(--card-hover);
+}
+
+.item-action.done {
+  color: var(--accent);
+}
+
+.empty-message {
+  padding: 14px 4px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.footnote {
+  margin: 16px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Нижня навігація для iPhone */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 70px;
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-top: 8px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  background: var(--page);
+  border-radius: 0 0 0 0;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 4px;
+  border-radius: 10px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(118, 91, 130, 0.12);
+}
+
+.nav-item svg,
+.nav-item .nav-icon {
+  font-size: 22px;
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+  }
+  .card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  .request-button {
+    gap: 8px;
+    padding: 10px 9px;
+    font-size: 14px;
+    min-height: 56px;
+  }
+  .emoji {
+    font-size: 20px;
+  }
+  .add-button {
+    padding: 0 12px;
+  }
+}
+

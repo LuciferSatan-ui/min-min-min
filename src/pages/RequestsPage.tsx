@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useState } from "react";
+import { api, type RequestEvent, type RequestKind } from "../services/api";
+
+const KINDS: { key: RequestKind; label: string; emoji: string }[] = [
+  { key: "food", label: "Кушать", emoji: "🍲" },
+  { key: "coffee", label: "Кофе", emoji: "☕" },
+  { key: "tea", label: "Чай", emoji: "🍵" },
+  { key: "hug", label: "Обіймашки", emoji: "🫂" },
+];
+
+const NOTIFY_TEXT: Record<RequestKind, string> = {
+  food: "Вона хоче чогось смачненького 🍲",
+  coffee: "Вона хоче кави ☕",
+  tea: "Вона хоче чаю 🍵",
+  hug: "Вона хоче обіймашок 🫂",
+};
+
+export default function RequestsPage() {
+  const [events, setEvents] = useState<RequestEvent[]>([]);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setEvents(await api.getRequests());
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handlePress = useCallback(
+    async (kind: RequestKind) => {
+      setBusy(true);
+      try {
+        const ev = await api.addRequest(kind);
+        setEvents((prev) => [ev, ...prev]);
+        setStatus(NOTIFY_TEXT[kind]);
+      } catch {
+        setStatus("Помилка. Подію збережено локально.");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [],
+  );
+
+  return (
+    <section className="card">
+      <div className="card-heading">
+        <h2>Чого хочеться?</h2>
+        <span className="tiny-label">обери кнопку</span>
+      </div>
+      <div className="request-grid">
+        {KINDS.map((k) => (
+          <button
+            key={k.key}
+            className="request-button"
+            onClick={() => handlePress(k.key)}
+            disabled={busy}
+          >
+            <span className="emoji" aria-hidden="true">
+              {k.emoji}
+            </span>
+            <span>{k.label}</span>
+          </button>
+        ))}
+      </div>
+      {status && <p className="status">{status}</p>}
+      <div className="card-heading" style={{ marginTop: 14 }}>
+        <h2>Історія запитів</h2>
+        <span className="tiny-label">збережено на сервері</span>
+      </div>
+      <ul className="shopping-list">
+        {events.length === 0 ? (
+          <li className="empty-message">Ще немає запитів.</li>
+        ) : (
+          events.map((ev) => {
+            const kind = KINDS.find((k) => k.key === ev.kind);
+            return (
+              <li key={ev.id} className="shopping-item">
+                <span className="item-name">
+                  <span className="emoji" style={{ marginRight: 8 }}>
+                    {kind?.emoji ?? ""}
+                  </span>
+                  {kind?.label ?? ev.kind}
+                </span>
+                <span className="item-meta">
+                  {ev.author === "her" ? "дівчина" : "ви"} ·
+                  {new Date(ev.createdAt).toLocaleString("uk-UA", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </li>
+            );
+          })
+        )}
+      </ul>
+    </section>
+  );
+}
