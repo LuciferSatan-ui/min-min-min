@@ -83,9 +83,7 @@ export default function App() {
         <ShoppingPage />
       )}
       <BottomNav page={page} onSelect={setPage} />
-      <p className="footnote">
-        Кольорові кружечки вгорі перемикають дизайн.
-      </p>
+      
     </div>
   );
 }
