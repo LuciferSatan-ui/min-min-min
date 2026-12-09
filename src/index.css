@@ -371,9 +371,10 @@ h2 {
 
 .nav-item {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+
   color: var(--muted);
   text-decoration: none;
   font-size: 11px;

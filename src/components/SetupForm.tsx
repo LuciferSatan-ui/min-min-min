@@ -4,6 +4,7 @@ import { LS_KEYS } from "../services/api";
 export default function SetupForm({ onComplete }: { onComplete: () => void }) {
 const [pairCode, setPairCode] = useState("");
   const [userName, setUserName] = useState("");
+  const [role, setRole] = useState<"me" | "her">("me");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -17,15 +18,16 @@ const [pairCode, setPairCode] = useState("");
     try {
       const userId = crypto.randomUUID();
       localStorage.setItem(LS_KEYS.pairCode, pairCode.trim());
-      localStorage.setItem(LS_KEYS.userId, userId);
+      localStorage.setItem(LS_KEYS.userId, role === "me" ? "user1" : "user2");
       localStorage.setItem(LS_KEYS.userName, userName.trim());
       try {
         await fetch(`${import.meta.env.VITE_API_URL || ""}/profile`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-pair-code": pairCode.trim(), "x-user-id": userId },
+          headers: { "Content-Type": "application/json", "x-pair-code": pairCode.trim(), "x-user-id": role === "me" ? "user1" : "user2" },
           body: JSON.stringify({ name: userName.trim() }),
         });
       } catch {}
+
       onComplete();
     } finally {
       setBusy(false);
@@ -49,6 +51,21 @@ const [pairCode, setPairCode] = useState("");
           placeholder="Код пари (запрошення)"
         />
 <input value={userName} onChange={(e) => setUserName(e.target.value)} placeholder="Ваше ім'я" />
+      <select
+        value={role}
+        onChange={(e) => setRole(e.target.value as "me" | "her")}
+        style={{
+          padding: "11px 14px",
+          borderRadius: 14,
+          border: `1px solid var(--border)`,
+          background: "var(--page)",
+          color: "var(--text)",
+          font: "inherit",
+        }}
+      >
+        <option value="me">Хлопець</option>
+        <option value="her">Дівчина</option>
+      </select>
       <button className="add-button" type="submit" disabled={busy}>
 
           {busy ? "Збереження…" : "Зберегти і увійти"}
