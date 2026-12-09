@@ -49,7 +49,8 @@ async function sendPushToPartner(env, pairId, authorId, kind) {
     food: "Вона хоче чогось смачненького 🍲",
     coffee: "Вона хоче кави ☕",
     tea: "Вона хоче чаю 🍵",
-    hug: "Вона хоче обіймашок 🫂",
+    hug: "Вона хоче обіймашок 🤗",
+
   };
 
   const vapidPrivate = env.VAPID_PRIVATE_KEY;

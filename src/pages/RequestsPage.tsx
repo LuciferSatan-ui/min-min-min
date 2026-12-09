@@ -5,14 +5,16 @@ const KINDS: { key: RequestKind; label: string; emoji: string }[] = [
   { key: "food", label: "Кушать", emoji: "🍲" },
   { key: "coffee", label: "Кофе", emoji: "☕" },
   { key: "tea", label: "Чай", emoji: "🍵" },
-  { key: "hug", label: "Обіймашки", emoji: "🫂" },
+  { key: "hug", label: "Обіймашки", emoji: "🤗" },
+
 ];
 
 const NOTIFY_TEXT: Record<RequestKind, string> = {
   food: "Вона хоче чогось смачненького 🍲",
   coffee: "Вона хоче кави ☕",
   tea: "Вона хоче чаю 🍵",
-  hug: "Вона хоче обіймашок 🫂",
+  hug: "Вона хоче обіймашок 🤗",
+
 };
 
 export default function RequestsPage() {
