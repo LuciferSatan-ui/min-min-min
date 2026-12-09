@@ -1,5 +1,3 @@
-import { sendWebPush } from "../../utils/push.js";
-
 export async function onRequestPost(context) {
   const { userId } = context.data;
   const { endpoint, p256dh, auth } = await context.request.json();

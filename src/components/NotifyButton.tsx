@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 const VAPID_PUBLIC_KEY =
   import.meta.env.VITE_VAPID_PUBLIC_KEY ||
-  "04z_8WEhA3P_l8sYoGrRUmJTtfyGeBe-F242Z8HdqzThUrV12aelZzUDP3rgQouxna2fnEjD26T8cnyEtRtVv2Ho";
+  "BJqo9AJH3EP_mggAf_fSlljHD0aYRZqtFLZysMd6WX-CJ0_KQ5yTcsHv3LR3haCSoFUHk_DoUIAnuLIbuCBiJl4";
 
 interface NotifyButtonProps {
   onStatus: (msg: string) => void;
@@ -69,7 +69,11 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
       onStatus("Сповіщення увімкнено ✅");
     } catch (err) {
       console.error(err);
-      onStatus("Не вдалося увімкнути сповіщення.");
+      onStatus(
+        err instanceof Error
+          ? `Не вдалося увімкнути сповіщення: ${err.message}`
+          : "Не вдалося увімкнути сповіщення.",
+      );
     } finally {
       setBusy(false);
     }
