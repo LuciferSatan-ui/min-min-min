@@ -354,7 +354,12 @@ h2 {
 
 /* Нижня навігація для iPhone */
 .bottom-nav {
-  overflow: hidden;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+
 
   justify-content: space-around;
   align-items: center;
