@@ -7,7 +7,7 @@ enabled = true
 [[d1_databases]]
 binding = "DB"
 database_name = "min-min-min"
-database_id = ""
+database_id = "851dca18-a4dd-4836-b877-68303b742e33"
 
 [vars]
 APP_TITLE = "Наш маленький куточок"
