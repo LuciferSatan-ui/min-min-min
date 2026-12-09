@@ -20,7 +20,7 @@ const [pairCode, setPairCode] = useState("");
       localStorage.setItem(LS_KEYS.userId, userId);
       localStorage.setItem(LS_KEYS.userName, userName.trim());
       try {
-        await fetch(`${import.meta.env.VITE_API_URL || ""}/api/profile`, {
+        await fetch(`${import.meta.env.VITE_API_URL || ""}/profile`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-pair-code": pairCode.trim(), "x-user-id": userId },
           body: JSON.stringify({ name: userName.trim() }),
