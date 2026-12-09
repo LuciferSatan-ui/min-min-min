@@ -36,7 +36,8 @@ export default function App() {
   if (!configured) {
     return (
       <div className="app">
-        <div className="topline">
+<div className="topline" style={{ marginTop: 12 }}>
+
           <div className="logo">
             <span className="logo-icon">♡</span>
             <span>тільки для нас</span>

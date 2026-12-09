@@ -74,7 +74,8 @@ export default function RequestsPage() {
         {events.length === 0 ? (
           <li className="empty-message">Ще немає запитів.</li>
         ) : (
-          events.map((ev) => {
+          events.slice(0, 4).map((ev) => {
+
             const kind = KINDS.find((k) => k.key === ev.kind);
             return (
               <li key={ev.id} className="shopping-item">
