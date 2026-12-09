@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наш маленький куточок</title>
+
+    <style>
+      /* Базові кольори — перший дизайн */
+      :root {
+        --page: #17151d;
+        --card: #24212c;
+        --card-hover: #2d2937;
+        --border: #393342;
+        --text: #f4eef5;
+        --muted: #aaa0b1;
+        --accent: #765b82;
+        --accent-hover: #8a6c97;
+        --soft: #393342;
+        --notice: #dfc1e8;
+        --shadow: rgba(0, 0, 0, 0.25);
+      }
+
+      /* Дизайн 2 — нічне небо */
+      body[data-theme="sky"] {
+        --page: #111820;
+        --card: #1b2730;
+        --card-hover: #24343e;
+        --border: #2d3a43;
+        --text: #edf3f5;
+        --muted: #9eacb5;
+        --accent: #37616a;
+        --accent-hover: #477984;
+        --soft: #2b3943;
+        --notice: #a9d0d0;
+      }
+
+      /* Дизайн 3 — лісова хатинка */
+      body[data-theme="forest"] {
+        --page: #151a17;
+        --card: #202923;
+        --card-hover: #2b382e;
+        --border: #354238;
+        --text: #eef1e9;
+        --muted: #a6afa3;
+        --accent: #526a50;
+        --accent-hover: #668163;
+        --soft: #303d34;
+        --notice: #bfd0b5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 32px 18px;
+        background:
+          radial-gradient(ellipse at top, var(--card) 0, var(--page) 48%);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        transition: background 0.25s, color 0.25s;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        width: min(100%, 560px);
+        margin: 0 auto;
+      }
+
+      .topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .logo-icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        font-size: 19px;
+      }
+
+      .theme-picker {
+        display: flex;
+        gap: 7px;
+      }
+
+      .theme-button {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 2px solid var(--border);
+        border-radius: 50%;
+        cursor: pointer;
+      }
+
+      .theme-button[aria-pressed="true"] {
+        outline: 2px solid var(--text);
+        outline-offset: 2px;
+      }
+
+      .theme-plum { background: #765b82; }
+      .theme-sky { background: #37616a; }
+      .theme-forest { background: #526a50; }
+
+      header {
+        margin: 28px 0 22px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 7vw, 38px);
+        letter-spacing: -1px;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .card {
+        margin-top: 18px;
+        padding: 22px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 12px 30px var(--shadow);
+      }
+
+      .card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 19px;
+      }
+
+      .tiny-label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .request-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .request-button {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 66px;
+        padding: 13px;
+        color: var(--text);
+        text-align: left;
+        background: var(--soft);
+        border: 1px solid transparent;
+        border-radius: 17px;
+        cursor: pointer;
+        transition: transform 0.15s, background 0.15s, border-color 0.15s;
+      }
+
+      .request-button:hover {
+        background: var(--card-hover);
+        border-color: var(--border);
+        transform: translateY(-2px);
+      }
+
+      .request-button:active {
+        transform: scale(0.98);
+      }
+
+      .emoji {
+        font-size: 24px;
+      }
+
+      .request-text {
+        font-weight: 650;
+      }
+
+      .status {
+        min-height: 25px;
+        margin: 15px 2px 0;
+        color: var(--notice);
+        font-size: 14px;
+      }
+      .add-row {
+        display: flex;
+        gap: 9px;
+        margin-bottom: 14px;
+      }
+
+      .add-row input {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 14px;
+        color: var(--text);
+        background: var(--page);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        outline: none;
+      }
+
+      .add-row input:focus {
+        border-color: var(--accent);
+      }
+
+      .add-row input::placeholder {
+        color: var(--muted);
+      }
+
+      .add-button {
+        flex: 0 0 auto;
+        padding: 0 17px;
+        color: white;
+        font-weight: 650;
+        background: var(--accent);
+        border: 0;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .add-button:hover {
+        background: var(--accent-hover);
+      }
+
+      .shopping-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .shopping-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 12px;
+        background: var(--soft);
+        border-radius: 13px;
+      }
+
+      .item-name {
+        flex: 1;
+        overflow-wrap: anywhere;
+      }
+
+      .item-action {
+        padding: 6px 8px;
+        color: var(--muted);
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .item-action:hover {
+        color: var(--text);
+        background: var(--card-hover);
+      }
+
+      .empty-message {
+        padding: 15px 4px;
+        color: var(--muted);
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .footnote {
+        margin: 18px 4px 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      @media (max-width: 420px) {
+        body {
+          padding: 22px 13px;
+        }
+
+        .card {
+          padding: 17px;
+          border-radius: 20px;
+        }
+
+        .request-button {
+          gap: 8px;
+          padding: 11px 9px;
+          font-size: 14px;
+        }
+
+        .emoji {
+          font-size: 21px;
+        }
+
+        .add-button {
+          padding: 0 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body data-theme="plum">
+    <main class="app">
+      <div class="topline">
+        <div class="logo">
+          <span class="logo-icon">♡</span>
+          <span>тільки для нас</span>
+        </div>
+
+        <div class="theme-picker" aria-label="Вибрати кольорову тему">
+          <button class="theme-button theme-plum"
+                  aria-label="Сливовий дизайн"
+                  aria-pressed="true"
+                  onclick="setTheme('plum', this)"></button>
+          <button class="theme-button theme-sky"
+                  aria-label="Дизайн нічне небо"
+                  aria-pressed="false"
+                  onclick="setTheme('sky', this)"></button>
+          <button class="theme-button theme-forest"
+                  aria-label="Лісовий дизайн"
+                  aria-pressed="false"
+                  onclick="setTheme('forest', this)"></button>
+        </div>
+      </div>
+
+      <header>
+        <h1>Наш маленький куточок 🌙</h1>
+        <p class="subtitle">Тут можна попросити щось миле або додати покупку.</p>
+      </header>
+
+      <section class="card">
+        <div class="card-heading">
+          <h2>Чого хочеться?</h2>
+          <span class="tiny-label">обери кнопку</span>
+        </div>
+
+        <div class="request-grid">
+          <button class="request-button" onclick="sendRequest('🍲 Хочеться чогось смачненького')">
+            <span class="emoji">🍲</span>
+            <span class="request-text">Кушать</span>
+          </button>
+
+          <button class="request-button" onclick="sendRequest('☕ Хочеться кави')">
+            <span class="emoji">☕</span>
+            <span class="request-text">Кофе</span>
+          </button>
+
+          <button class="request-button" onclick="sendRequest('🍵 Хочеться чаю')">
+            <span class="emoji">🍵</span>
+            <span class="request-text">Чай</span>
+          </button>
+
+          <button class="request-button" onclick="sendRequest('🫂 Хочеться обіймашок')">
+            <span class="emoji">🫂</span>
+            <span class="request-text">Обіймашки</span>
+          </button>
+        </div>
+
+        <p class="status" id="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <h2>Список покупок 🛒</h2>
+          <span class="tiny-label">наш спільний список</span>
+        </div>
+
+        <form class="add-row" id="shopping-form">
+          <input id="shopping-input"
+                 type="text"
+                 placeholder="Наприклад, молоко…"
+                 autocomplete="off">
+          <button class="add-button" type="submit">Додати</button>
+        </form>
+
+        <ul class="shopping-list" id="shopping-list"></ul>
+      </section>
+
+      <p class="footnote">
+        Кольорові кружечки вгорі перемикають дизайн.
+      </p>
+    </main>
+    <script>
+      const STORAGE_KEY = "minminmin:shopping";
+      const themes = ["plum", "sky", "forest"];
+
+      function setTheme(theme, button) {
+        if (!themes.includes(theme)) return;
+
+        document.body.dataset.theme = theme;
+
+        document.querySelectorAll(".theme-button").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+      }
+
+      function sendRequest(message) {
+        document.querySelector("#status").textContent =
+          message + " — запит показаний у цьому демо 💜";
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveItems(items) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {
+          // localStorage недоступна — список не збережиться після перезавантаження
+        }
+      }
+
+      const form = document.querySelector("#shopping-form");
+      const input = document.querySelector("#shopping-input");
+      const list = document.querySelector("#shopping-list");
+
+      let items = loadItems();
+
+      function render() {
+        list.innerHTML = "";
+        if (items.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-message";
+          empty.textContent = "Список порожній. Додайте першу покупку 🍞";
+          list.appendChild(empty);
+          return;
+        }
+        items.forEach((name, index) => {
+          const li = document.createElement("li");
+          li.className = "shopping-item";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "item-name";
+          nameSpan.textContent = name;
+
+          const editButton = document.createElement("button");
+          editButton.className = "item-action";
+          editButton.type = "button";
+          editButton.textContent = "Змінити";
+          editButton.setAttribute("aria-label", "Змінити " + name);
+
+          editButton.addEventListener("click", () => {
+            const updatedName = prompt("Зміни назву покупки:", nameSpan.textContent);
+            if (updatedName && updatedName.trim()) {
+              items[index] = updatedName.trim();
+              saveItems(items);
+              render();
+            }
+          });
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "item-action";
+          deleteButton.type = "button";
+          deleteButton.textContent = "×";
+          deleteButton.setAttribute("aria-label", "Видалити " + name);
+
+          deleteButton.addEventListener("click", () => {
+            items.splice(index, 1);
+            saveItems(items);
+            render();
+          });
+
+          li.append(nameSpan, editButton, deleteButton);
+          list.appendChild(li);
+        });
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const name = input.value.trim();
+        if (!name) return;
+
+        items.push(name);
+        saveItems(items);
+        render();
+        input.value = "";
+        input.focus();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
+
+

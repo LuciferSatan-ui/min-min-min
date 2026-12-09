@@ -1,0 +1,9 @@
+name = "min-min-min"
+compatibility_date = "2026-12-09"
+
+[pages]
+build_command = ""
+build_output = "."
+
+[vars]
+APP_TITLE = "Наш маленький куточок"

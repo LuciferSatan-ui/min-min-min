@@ -1,0 +1,13 @@
+{
+  "name": "min-min-min",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Наш маленький куточок — спільний список покупок і приємні запити (Cloudflare Pages)",
+  "scripts": {
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy ."
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
