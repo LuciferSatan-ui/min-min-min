@@ -354,7 +354,8 @@ h2 {
 
 /* Нижня навігація для iPhone */
 .bottom-nav {
-  display: flex;
+  overflow: hidden;
+
   justify-content: space-around;
   align-items: center;
   height: 70px;
