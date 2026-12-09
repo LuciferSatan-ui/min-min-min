@@ -39,7 +39,8 @@ export default function RequestsPage() {
       try {
         const ev = await api.addRequest(kind);
         setEvents((prev) => [ev, ...prev]);
-        setStatus(NOTIFY_TEXT[kind]);
+        setStatus("Запит надіслано ✅");
+
       } catch {
         setStatus("Помилка. Подію збережено локально.");
       } finally {
