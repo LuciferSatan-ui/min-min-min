@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, type RequestEvent, type RequestKind } from "../services/api";
+import { api } from "../services/api";
+import { type RequestEvent, type RequestKind } from "../types";
+
+
 
 const KINDS: { key: RequestKind; label: string; emoji: string }[] = [
   { key: "food", label: "Кушать", emoji: "🍲" },

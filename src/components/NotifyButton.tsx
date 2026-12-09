@@ -48,7 +48,12 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
       };
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { api } = await import("../services/api");
-      await api.subscribePush(sub);
+      await api.subscribePush({
+        endpoint: sub.endpoint,
+        p256dh: sub.keys.p256dh,
+        auth: sub.keys.auth,
+      });
+
       onStatus("Сповіщення увімкнено ✅");
     } catch (err) {
       console.error(err);

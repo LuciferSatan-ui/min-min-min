@@ -4,7 +4,9 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { api, type ShoppingItem } from "../services/api";
+import { api } from "../services/api";
+import { type ShoppingItem } from "../types";
+
 
 export default function ShoppingPage() {
   const [items, setItems] = useState<ShoppingItem[]>([]);
