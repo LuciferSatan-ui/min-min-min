@@ -36,7 +36,7 @@ export async function onRequestPost(context) {
   // Надіслати push-сповіщення партнеру (іншому учаснику пари), не автору.
   await sendPushToPartner(context.env, pairId, userId, kind);
 
-  return Response.json({ id, kind, author_id: userId, created_at }, { status: 201 });
+  return Response.json({ id, kind, author_id: userId, created_at: createdAt }, { status: 201 });
 }
 
 async function sendPushToPartner(env, pairId, authorId, kind) {

@@ -11,15 +11,6 @@ const KINDS: { key: RequestKind; label: string; emoji: string }[] = [
   { key: "hug", label: "Обіймашки", emoji: "🤗" },
 
 ];
-
-const NOTIFY_TEXT: Record<RequestKind, string> = {
-  food: "Вона хоче чогось смачненького 🍲",
-  coffee: "Вона хоче кави ☕",
-  tea: "Вона хоче чаю 🍵",
-  hug: "Вона хоче обіймашок 🤗",
-
-};
-
 export default function RequestsPage() {
   const [events, setEvents] = useState<RequestEvent[]>([]);
   const [status, setStatus] = useState("");

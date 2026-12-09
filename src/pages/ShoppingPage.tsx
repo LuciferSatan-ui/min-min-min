@@ -129,7 +129,6 @@ export default function ShoppingPage() {
               </div>
               <label
                 className="done-label"
-                onClick={() => handleToggle(item)}
                 style={{
                   display: "flex",
                   alignItems: "center",

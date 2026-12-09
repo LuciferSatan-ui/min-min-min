@@ -12,6 +12,36 @@ const LS_KEYS = {
   userName: "minminmin:userName",
 };
 
+interface RequestApiRecord {
+  id: string;
+  kind: RequestKind;
+  author_id: string;
+  author_name?: string;
+  created_at: string;
+}
+
+interface ShoppingApiRecord {
+  id: string;
+  name: string;
+  done: boolean | number;
+  author_id: string;
+  author_name?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+function normalizeShoppingItem(item: ShoppingApiRecord): ShoppingItem {
+  return {
+    id: item.id,
+    name: item.name,
+    done: item.done === true || item.done === 1,
+    author: item.author_id === "user2" ? "her" : "me",
+    authorName: item.author_name,
+    createdAt: item.created_at,
+    updatedAt: item.updated_at,
+  };
+}
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -42,8 +72,8 @@ async function request(path: string, opts: RequestInit = {}) {
 export const api = {
   async getRequests(): Promise<RequestEvent[]> {
     try {
-      const data = await request("/api/requests");
-      return (data || []).map((e: any) => ({
+      const data: RequestApiRecord[] = await request("/api/requests");
+      return (data || []).map((e) => ({
         id: e.id,
         kind: e.kind,
         author: e.author_id === "user2" ? "her" : "me",
@@ -75,7 +105,8 @@ export const api = {
   },
   async getItems(): Promise<ShoppingItem[]> {
     try {
-      return await request("/api/shopping");
+      const data: ShoppingApiRecord[] = await request("/api/shopping");
+      return (data || []).map(normalizeShoppingItem);
     } catch {
       return JSON.parse(localStorage.getItem(LS_KEYS.items) || "[]");
     }
@@ -90,10 +121,11 @@ export const api = {
       updatedAt: nowIso(),
     };
     try {
-      return await request("/api/shopping", {
+      const data: ShoppingApiRecord = await request("/api/shopping", {
         method: "POST",
         body: JSON.stringify({ name }),
       });
+      return normalizeShoppingItem(data);
     } catch {
       const list = (await this.getItems()) || [];
       list.push(item);

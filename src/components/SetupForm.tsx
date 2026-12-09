@@ -6,29 +6,32 @@ const [pairCode, setPairCode] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState<"me" | "her">("me");
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!pairCode.trim() || !userName.trim()) {
-      setStatus("Заповніть обидва поля.");
+      window.alert("Заповніть обидва поля.");
       return;
     }
     setBusy(true);
     try {
-      const userId = crypto.randomUUID();
+      const userId = role === "me" ? "user1" : "user2";
       localStorage.setItem(LS_KEYS.pairCode, pairCode.trim());
-      localStorage.setItem(LS_KEYS.userId, role === "me" ? "user1" : "user2");
+      localStorage.setItem(LS_KEYS.userId, userId);
       localStorage.setItem(LS_KEYS.userName, userName.trim());
-      try {
-        await fetch(`${import.meta.env.VITE_API_URL || ""}/profile`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-pair-code": pairCode.trim(), "x-user-id": role === "me" ? "user1" : "user2" },
-          body: JSON.stringify({ name: userName.trim() }),
-        });
-      } catch {}
+      const response = await fetch(`${import.meta.env.VITE_API_URL || ""}/profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-pair-code": pairCode.trim(), "x-user-id": userId },
+        body: JSON.stringify({ name: userName.trim() }),
+      });
+      if (!response.ok) throw new Error(`PROFILE ${response.status}`);
 
       onComplete();
+    } catch {
+      localStorage.removeItem(LS_KEYS.pairCode);
+      localStorage.removeItem(LS_KEYS.userId);
+      localStorage.removeItem(LS_KEYS.userName);
+      window.alert("Не вдалося налаштувати пару. Перевірте з'єднання.");
     } finally {
       setBusy(false);
     }
