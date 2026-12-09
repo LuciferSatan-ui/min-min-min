@@ -1,0 +1,9 @@
+name = "min-min-min"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "min-min-min"
+database_id = "6eb99bd4-fa78-40a4-9f6a-c69af2984f96"
+
+migrations_dir = "d1/migrations"

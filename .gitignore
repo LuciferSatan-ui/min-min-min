@@ -14,9 +14,8 @@ Thumbs.db
 .env.*.local
 *.env
 
-# wrangler.toml потрібен лише для локальної розробки (wrangler pages dev).
-# Для деплою на Cloudflare Pages він не потрібен — не комітьте його в репозиторій.
-wrangler.toml
+# wrangler.toml потрібен і для локальної розробки, і для біндінгу D1 при деплої.
+# Комітьте його (без реальних секретів — секрети в Cloudflare Secrets).
 
 # D1 / wrangler стан
 .wrangler/state/
