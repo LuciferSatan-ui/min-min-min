@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 const VAPID_PUBLIC_KEY =
   import.meta.env.VITE_VAPID_PUBLIC_KEY ||
-  "BDalphDetgQyR6x5S2x7Gg3D8z5N4m2K9pL1qW3eR6tY8uI0oP2aS4dF6gH8jK0lM2nB4pQ6rT8vX0z2";
+  "04z_8WEhA3P_l8sYoGrRUmJTtfyGeBe-F242Z8HdqzThUrV12aelZzUDP3rgQouxna2fnEjD26T8cnyEtRtVv2Ho";
 
 interface NotifyButtonProps {
   onStatus: (msg: string) => void;
@@ -22,7 +22,7 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
   }, []);
 
   const enable = useCallback(async () => {
-    if (!("PushManager" in window)) {
+    if (!("PushManager" in window) || !("Notification" in window)) {
       setSupported(false);
       onStatus("Цей браузер не підтримує push-сповіщення.");
       return;
@@ -30,6 +30,17 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
     setSupported(true);
     setBusy(true);
     try {
+      if (Notification.permission === "denied") {
+        onStatus("Сповіщення заблоковано в налаштуваннях браузера.");
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          onStatus("Дозвіл на сповіщення не надано.");
+          return;
+        }
+      }
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,

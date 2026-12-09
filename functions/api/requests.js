@@ -40,16 +40,21 @@ export async function onRequestPost(context) {
 }
 
 async function sendPushToPartner(env, pairId, authorId, kind) {
+  const author = await env.DB
+    .prepare("SELECT name FROM users WHERE id = ?")
+    .bind(authorId)
+    .first();
+  const authorName = author?.name || "Партнер";
   const members = await env.DB
     .prepare("SELECT user_id FROM pair_members WHERE pair_id = ? AND user_id != ?")
     .bind(pairId, authorId)
     .all();
 
   const texts = {
-    food: "Вона хоче чогось смачненького 🍲",
-    coffee: "Вона хоче кави ☕",
-    tea: "Вона хоче чаю 🍵",
-    hug: "Вона хоче обіймашок 🤗",
+    food: `${authorName} хоче чогось смачненького 🍲`,
+    coffee: `${authorName} хоче кави ☕`,
+    tea: `${authorName} хоче чаю 🍵`,
+    hug: `${authorName} хоче обіймашок 🤗`,
 
   };
 
@@ -75,7 +80,7 @@ async function sendPushToPartner(env, pairId, authorId, kind) {
         });
       } catch (err) {
         console.error("push send failed", err);
-        if (err && err.message && err.message.includes("410")) {
+        if (err && (err.status === 410 || err.status === 404)) {
           await env.DB
             .prepare("DELETE FROM push_subscriptions WHERE endpoint = ?")
             .bind(s.endpoint)

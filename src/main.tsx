@@ -10,7 +10,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch((err) =>
+  navigator.serviceWorker.register("./sw.js").catch((err) =>
     console.warn("Service Worker registration failed:", err),
   );
 }
