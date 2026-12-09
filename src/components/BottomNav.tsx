@@ -23,24 +23,18 @@ export default function BottomNav({ page, onSelect }: BottomNavProps) {
   return (
     <nav className="bottom-nav" aria-label="Нижня навігація">
       {NAV.map((item) => (
-        <a
+        <button
           key={item.key}
+          type="button"
           className={`nav-item ${page === item.key ? "active" : ""}`}
           onClick={() => handleSelect(item.key)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleSelect(item.key);
-            }
-          }}
+          aria-current={page === item.key ? "page" : undefined}
         >
           <span className="nav-icon" aria-hidden="true">
             {item.icon}
           </span>
           <span>{item.label}</span>
-        </a>
+        </button>
       ))}
     </nav>
   );
