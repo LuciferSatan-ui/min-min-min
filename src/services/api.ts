@@ -42,7 +42,14 @@ async function request(path: string, opts: RequestInit = {}) {
 export const api = {
   async getRequests(): Promise<RequestEvent[]> {
     try {
-      return await request("/api/requests");
+      const data = await request("/api/requests");
+      return (data || []).map((e: any) => ({
+        id: e.id,
+        kind: e.kind,
+        author: e.author_id === "user2" ? "her" : "me",
+        authorName: e.author_name,
+        createdAt: e.created_at,
+      }));
     } catch {
       return JSON.parse(localStorage.getItem(LS_KEYS.requests) || "[]");
     }

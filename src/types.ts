@@ -5,6 +5,7 @@ export interface RequestEvent {
   id: string;
   kind: RequestKind;
   author: "me" | "her";
+  authorName?: string;
   createdAt: string;
 }
 

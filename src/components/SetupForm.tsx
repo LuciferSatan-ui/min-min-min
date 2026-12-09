@@ -17,8 +17,9 @@ export default function SetupForm({ onComplete }: { onComplete: () => void }) {
     setBusy(true);
     try {
       localStorage.setItem(LS_KEYS.pairCode, pairCode.trim());
-      localStorage.setItem(LS_KEYS.userId, crypto.randomUUID());
+      localStorage.setItem(LS_KEYS.userId, role === "me" ? "user1" : "user2");
       localStorage.setItem(LS_KEYS.userName, userName.trim());
+
       onComplete();
     } finally {
       setBusy(false);

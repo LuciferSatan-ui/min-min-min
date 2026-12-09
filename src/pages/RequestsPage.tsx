@@ -91,7 +91,8 @@ export default function RequestsPage() {
                   {kind?.label ?? ev.kind}
                 </span>
                 <span className="item-meta">
-                  {ev.author === "her" ? "дівчина" : "ви"} ·
+                  {ev.authorName ?? (ev.author === "her" ? "дівчина" : "ви")} ·
+
                   {new Date(ev.createdAt).toLocaleString("uk-UA", {
                     day: "2-digit",
                     month: "2-digit",
