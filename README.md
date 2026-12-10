@@ -59,8 +59,6 @@ copy .env.example .env
 І відредагуйте `.env` (відкрийте у Блокнику):
 - `VITE_API_URL` — у продакшені залиште порожнім (запити йдуть на той самий домен).
 - Для локальної роботи з функціями через `wrangler pages dev` вкажіть `VITE_API_URL=http://localhost:8788`.
-- `VITE_VAPID_PUBLIC_KEY` — публічний VAPID-ключ для push (генеруйте lower, дивіться нижче).
-
 4. Створіть базу D1 локально та застосуйте міграцію:
 
 ```powershell
@@ -87,8 +85,10 @@ web-push generate-vapid-keys --json
 ```
 
 Ви отримаєте `publicKey` і `privateKey`:
-- `publicKey` → запишіть у `.env` як `VITE_VAPID_PUBLIC_KEY`.
+- `publicKey` → додайте у Cloudflare Pages як `VAPID_PUBLIC_KEY`. Застосунок отримує його з API, тож дублювати його у build secrets не потрібно.
 - `privateKey` → додайте як секрет Cloudflare `VAPID_PRIVATE_KEY` (тільки у Dashboard, ніколи не у git).
+
+Для локального тестування push через `wrangler pages dev` задайте `VAPID_PUBLIC_KEY` і `VAPID_PRIVATE_KEY` у локальному `.dev.vars`. Для доставки push мають бути налаштовані обидва ключі, а партнер повинен увімкнути сповіщення у своєму браузері на кожному пристрої.
 
 ## Розгортання на Cloudflare Pages (потребує вашого підтвердження)
 
@@ -118,7 +118,7 @@ git push -u origin main
    - Build output directory: `dist`
    - Root directory: `/`
 4. У налаштуваннях Pages проєкту під’єднаніть базу D1 `min-min-min` (встановлена кроком вище) до прив’язки `DB`.
-5. У **Settings → Variables** додайте змінні середовища (`VITE_API_URL`, `VITE_VAPID_PUBLIC_KEY`), а у **Secrets** — `VAPID_PRIVATE_KEY`.
+5. У **Settings → Variables and Secrets** налаштуйте пару VAPID: `VAPID_PUBLIC_KEY` і `VAPID_PRIVATE_KEY`. Застосунок перевіряє, що вони відповідають одне одному.
 6. У **Settings → Functions** увімкніть Planned Routes, якщо потрібно.
 
 Сайт буде доступний за адресою `https://min-min-min.<псевдонім>.pages.dev`.
@@ -129,9 +129,9 @@ git push -u origin main
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 - `VITE_API_URL`
-- `VITE_VAPID_PUBLIC_KEY`
 
 При кожному `push` у гілку `main` застосунок збивається й деплоїться автоматично.
+`VAPID_PUBLIC_KEY` і `VAPID_PRIVATE_KEY` мають бути налаштовані в середовищі Cloudflare Pages Functions.
 
 ## Встановлення на iPhone (PWA)
 

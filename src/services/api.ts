@@ -18,6 +18,7 @@ interface RequestApiRecord {
   author_id: string;
   author_name?: string;
   created_at: string;
+  push_status?: RequestEvent["pushStatus"];
 }
 
 interface ShoppingApiRecord {
@@ -79,6 +80,7 @@ export const api = {
         author: e.author_id === "user2" ? "her" : "me",
         authorName: e.author_name,
         createdAt: e.created_at,
+        pushStatus: e.push_status,
       }));
     } catch {
       return JSON.parse(localStorage.getItem(LS_KEYS.requests) || "[]");
@@ -92,15 +94,24 @@ export const api = {
       createdAt: nowIso(),
     };
     try {
-      return await request("/api/requests", {
+      const data: RequestApiRecord = await request("/api/requests", {
         method: "POST",
         body: JSON.stringify({ kind }),
       });
-    } catch {
+      return {
+        id: data.id,
+        kind: data.kind,
+        author: data.author_id === "user2" ? "her" : "me",
+        authorName: data.author_name,
+        createdAt: data.created_at,
+        pushStatus: data.push_status,
+      };
+    } catch (err) {
+      if (!import.meta.env.DEV) throw err;
       const list = (await this.getRequests()) || [];
       list.push(event);
       localStorage.setItem(LS_KEYS.requests, JSON.stringify(list));
-      return event;
+      return { ...event, pushStatus: "local" };
     }
   },
   async getItems(): Promise<ShoppingItem[]> {
@@ -160,13 +171,21 @@ export const api = {
     }
   },
   async subscribePush(sub: { endpoint: string; p256dh: string; auth: string }): Promise<void> {
+    await request("/api/push/subscribe", {
+      method: "POST",
+      body: JSON.stringify(sub),
+    });
+  },
+  async getPushPublicKey(): Promise<string> {
     try {
-      await request("/api/push/subscribe", {
-        method: "POST",
-        body: JSON.stringify(sub),
-      });
-    } catch {
-      localStorage.setItem("minminmin:push", JSON.stringify(sub));
+      const data: { publicKey: string } = await request("/api/push/key");
+      if (!data.publicKey) throw new Error("Push public key is missing");
+      return data.publicKey;
+    } catch (err) {
+      if (err instanceof Error && err.message === "API 503") {
+        throw new Error("VAPID-ключі на сервері відсутні або не збігаються");
+      }
+      throw err;
     }
   },
 };

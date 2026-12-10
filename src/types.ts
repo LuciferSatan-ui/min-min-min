@@ -7,6 +7,7 @@ export interface RequestEvent {
   author: "me" | "her";
   authorName?: string;
   createdAt: string;
+  pushStatus?: "sent" | "not_configured" | "no_subscription" | "failed" | "local";
 }
 
 export interface ShoppingItem {

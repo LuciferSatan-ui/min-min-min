@@ -1,8 +1,5 @@
 import { useCallback, useState } from "react";
-
-const VAPID_PUBLIC_KEY =
-  import.meta.env.VITE_VAPID_PUBLIC_KEY ||
-  "BJqo9AJH3EP_mggAf_fSlljHD0aYRZqtFLZysMd6WX-CJ0_KQ5yTcsHv3LR3haCSoFUHk_DoUIAnuLIbuCBiJl4";
+import { api } from "../services/api";
 
 interface NotifyButtonProps {
   onStatus: (msg: string) => void;
@@ -30,6 +27,7 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
     setSupported(true);
     setBusy(true);
     try {
+      const vapidPublicKey = await api.getPushPublicKey();
       if (Notification.permission === "denied") {
         onStatus("Сповіщення заблоковано в налаштуваннях браузера.");
         return;
@@ -42,12 +40,13 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
         }
       }
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
+      const subscription =
+        (await registration.pushManager.getSubscription()) ??
+        (await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+        }));
       const sub = {
-
         endpoint: subscription.endpoint,
         keys: {
           p256dh: btoa(
@@ -58,8 +57,6 @@ export default function NotifyButton({ onStatus }: NotifyButtonProps) {
           ),
         },
       };
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const { api } = await import("../services/api");
       await api.subscribePush({
         endpoint: sub.endpoint,
         p256dh: sub.keys.p256dh,

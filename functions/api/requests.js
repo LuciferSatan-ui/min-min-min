@@ -4,7 +4,7 @@ export async function onRequestGet(context) {
   const { pairId } = context.data;
   const { results } = await context.env.DB
     .prepare(
-      `SELECT re.id, re.kind, re.created_at, u.name AS author_name
+      `SELECT re.id, re.kind, re.author_id, re.created_at, u.name AS author_name
        FROM request_events re
        JOIN users u ON u.id = re.author_id
        WHERE re.pair_id = ?
@@ -33,13 +33,22 @@ export async function onRequestPost(context) {
     .bind(id, pairId, kind, userId, createdAt)
     .run();
 
-  // Надіслати push-сповіщення партнеру (іншому учаснику пари), не автору.
-  await sendPushToPartner(context.env, pairId, userId, kind);
+  const pushStatus = await sendPushToPartner(context.env, pairId, userId, kind);
 
-  return Response.json({ id, kind, author_id: userId, created_at: createdAt }, { status: 201 });
+  return Response.json(
+    { id, kind, author_id: userId, created_at: createdAt, push_status: pushStatus },
+    { status: 201 },
+  );
 }
 
 async function sendPushToPartner(env, pairId, authorId, kind) {
+  const vapidPrivate = env.VAPID_PRIVATE_KEY;
+  const vapidPublic = env.VAPID_PUBLIC_KEY;
+  if (!vapidPrivate || !vapidPublic) {
+    console.error("push not configured: VAPID_PRIVATE_KEY or VAPID_PUBLIC_KEY is missing");
+    return "not_configured";
+  }
+
   const author = await env.DB
     .prepare("SELECT name FROM users WHERE id = ?")
     .bind(authorId)
@@ -55,19 +64,17 @@ async function sendPushToPartner(env, pairId, authorId, kind) {
     coffee: `${authorName} хоче кави ☕`,
     tea: `${authorName} хоче чаю 🍵`,
     hug: `${authorName} хоче обіймашок 🤗`,
-
   };
 
-  const vapidPrivate = env.VAPID_PRIVATE_KEY;
-  const vapidPublic = env.VAPID_PUBLIC_KEY;
-  if (!vapidPrivate || !vapidPublic) return;
-
+  let subscriptionCount = 0;
+  let sentCount = 0;
   for (const m of members.results || []) {
     const subs = await env.DB
       .prepare("SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?")
       .bind(m.user_id)
       .all();
     for (const s of subs.results || []) {
+      subscriptionCount += 1;
       try {
         await sendWebPush(env, {
           endpoint: s.endpoint,
@@ -78,6 +85,7 @@ async function sendPushToPartner(env, pairId, authorId, kind) {
           body: texts[kind] || "У вас нове повідомлення",
           tag: `request-${kind}`,
         });
+        sentCount += 1;
       } catch (err) {
         console.error("push send failed", err);
         if (err && (err.status === 410 || err.status === 404)) {
@@ -89,4 +97,6 @@ async function sendPushToPartner(env, pairId, authorId, kind) {
       }
     }
   }
+  if (sentCount > 0) return "sent";
+  return subscriptionCount === 0 ? "no_subscription" : "failed";
 }

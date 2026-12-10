@@ -1,5 +1,13 @@
-const CACHE_NAME = "minminmin-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "minminmin-v3";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon.svg",
+  "./icon-180.png",
+  "./icon-192.png",
+  "./icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -29,8 +37,8 @@ self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   const options = {
     body: data.body || "У вас нове повідомлення",
-    icon: "./icon.svg",
-    badge: "./icon.svg",
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
     vibrate: [200, 100, 200],
     tag: data.tag || "minminmin",
   };

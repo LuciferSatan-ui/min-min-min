@@ -30,10 +30,21 @@ export default function RequestsPage() {
       try {
         const ev = await api.addRequest(kind);
         setEvents((prev) => [ev, ...prev]);
-        setStatus("Запит надіслано ✅");
-
-      } catch {
-        setStatus("Помилка. Подію збережено локально.");
+        const pushMessages = {
+          sent: "Запит надіслано, сервер прийняв push ✅",
+          not_configured: "Запит збережено, але push не налаштовано на сервері.",
+          no_subscription: "Запит збережено, але партнер не увімкнув сповіщення на цьому пристрої.",
+          failed: "Запит збережено, але серверу не вдалося надіслати push.",
+          local: "Запит збережено лише на цьому пристрої; локальний режим не надсилає push.",
+        } as const;
+        setStatus(
+          ev.pushStatus
+            ? pushMessages[ev.pushStatus]
+            : "Запит надіслано ✅",
+        );
+      } catch (err) {
+        console.error("request submission failed", err);
+        setStatus("Не вдалося надіслати запит на сервер.");
       } finally {
         setBusy(false);
       }
