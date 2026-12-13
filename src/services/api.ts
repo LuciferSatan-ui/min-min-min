@@ -1,9 +1,15 @@
-import { type RequestEvent, type ShoppingItem, type RequestKind } from "../types";
+import {
+  type MenuItem,
+  type RequestEvent,
+  type ShoppingItem,
+  type RequestKind,
+} from "../types";
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
 const LS_KEYS = {
   requests: "minminmin:requests",
   items: "minminmin:items",
+  menuItems: "minminmin:menuItems",
   theme: "minminmin:theme",
   meName: "minminmin:meName",
   herName: "minminmin:herName",
@@ -167,6 +173,64 @@ export const api = {
       const list = (await this.getItems()) || [];
       const next = list.filter((i) => i.id !== id);
       localStorage.setItem(LS_KEYS.items, JSON.stringify(next));
+      return true;
+    }
+  },
+  async getMenuItems(): Promise<MenuItem[]> {
+    try {
+      const data: ShoppingApiRecord[] = await request("/api/menu");
+      return (data || []).map(normalizeShoppingItem);
+    } catch {
+      return JSON.parse(localStorage.getItem(LS_KEYS.menuItems) || "[]");
+    }
+  },
+  async addMenuItem(name: string): Promise<MenuItem> {
+    const userId = localStorage.getItem(LS_KEYS.userId);
+    const item: MenuItem = {
+      id: uid(),
+      name,
+      done: false,
+      author: userId === "user2" ? "her" : "me",
+      authorName: localStorage.getItem(LS_KEYS.userName) || undefined,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    };
+    try {
+      const data: ShoppingApiRecord = await request("/api/menu", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      });
+      return normalizeShoppingItem(data);
+    } catch {
+      const list = (await this.getMenuItems()) || [];
+      list.push(item);
+      localStorage.setItem(LS_KEYS.menuItems, JSON.stringify(list));
+      return item;
+    }
+  },
+  async updateMenuItem(id: string, patch: Partial<MenuItem>): Promise<MenuItem | null> {
+    try {
+      return await request(`/api/menu/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+    } catch {
+      const list = (await this.getMenuItems()) || [];
+      const idx = list.findIndex((i) => i.id === id);
+      if (idx === -1) return null;
+      list[idx] = { ...list[idx], ...patch, updatedAt: nowIso() };
+      localStorage.setItem(LS_KEYS.menuItems, JSON.stringify(list));
+      return list[idx];
+    }
+  },
+  async deleteMenuItem(id: string): Promise<boolean> {
+    try {
+      await request(`/api/menu/${id}`, { method: "DELETE" });
+      return true;
+    } catch {
+      const list = (await this.getMenuItems()) || [];
+      const next = list.filter((i) => i.id !== id);
+      localStorage.setItem(LS_KEYS.menuItems, JSON.stringify(next));
       return true;
     }
   },

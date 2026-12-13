@@ -1,10 +1,11 @@
 import { useCallback } from "react";
 
-type Page = "requests" | "shopping";
+type Page = "requests" | "shopping" | "menu";
 
 const NAV: { key: Page; label: string; icon: string }[] = [
   { key: "requests", label: "Для нас", icon: "🌙" },
   { key: "shopping", label: "Покупки", icon: "🛒" },
+  { key: "menu", label: "Меню", icon: "🍽️" },
 ];
 
 interface BottomNavProps {

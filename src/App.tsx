@@ -6,9 +6,10 @@ import BottomNav from "./components/BottomNav";
 import NotifyButton from "./components/NotifyButton";
 import RequestsPage from "./pages/RequestsPage";
 import ShoppingPage from "./pages/ShoppingPage";
+import MenuPage from "./pages/MenuPage";
 import SetupForm from "./components/SetupForm";
 
-type Page = "requests" | "shopping";
+type Page = "requests" | "shopping" | "menu";
 
 const THEME_KEY = "minminmin:theme";
 const PAIR_CODE_KEY = "minminmin:pairCode";
@@ -68,7 +69,7 @@ export default function App() {
       <header>
         <h1>Наш маленький куточок 🌙</h1>
         <p className="subtitle">
-          Тут можна попросити щось миле або додати покупку.
+          Тут можна попросити щось миле, додати покупку або страву.
         </p>
       </header>
       {page === "requests" ? (
@@ -79,8 +80,10 @@ export default function App() {
             <NotifyButton onStatus={setNotifyStatus} />
           </div>
         </>
-      ) : (
+      ) : page === "shopping" ? (
         <ShoppingPage />
+      ) : (
+        <MenuPage />
       )}
       <BottomNav page={page} onSelect={setPage} />
       

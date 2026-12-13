@@ -2,10 +2,13 @@ export async function onRequestGet(context) {
   const { pairId } = context.data;
   const { results } = await context.env.DB
     .prepare(
-      `SELECT id, name, done, author_id, created_at, updated_at
+      `SELECT shopping_items.id, shopping_items.name, shopping_items.done,
+              shopping_items.author_id, users.name AS author_name,
+              shopping_items.created_at, shopping_items.updated_at
        FROM shopping_items
-       WHERE pair_id = ?
-       ORDER BY created_at DESC`,
+       LEFT JOIN users ON users.id = shopping_items.author_id
+       WHERE shopping_items.pair_id = ?
+       ORDER BY shopping_items.created_at DESC`,
     )
     .bind(pairId)
     .all();
@@ -29,5 +32,9 @@ export async function onRequestPost(context) {
     )
     .bind(id, pairId, String(name).trim(), userId, now, now)
     .run();
-  return Response.json({ id, name: String(name).trim(), done: false, author_id: userId, created_at: now, updated_at: now }, { status: 201 });
+  const author = await context.env.DB
+    .prepare("SELECT name FROM users WHERE id = ?")
+    .bind(userId)
+    .first();
+  return Response.json({ id, name: String(name).trim(), done: false, author_id: userId, author_name: author?.name, created_at: now, updated_at: now }, { status: 201 });
 }

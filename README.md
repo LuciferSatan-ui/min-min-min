@@ -16,6 +16,7 @@
 - Головний екран «Для нас» з чотирма кнопками: 🍲 Кушать, ☕ Кава, 🍵 Чай, 🫂 Обіймашки.
 - Натискання дівчиною створює запит на сервері, зберігає в історії та надсилає push-сповіщення вам (якщо підписано).
 - Сторінка «Покупки»: спільний список, додавання, редагування, позначення виконаним, видалення — синхронізується через сервер (D1).
+- Сторінка «Меню»: окремий спільний список страв із тими самими діями, синхронізований через сервер (D1).
 - Нижня навігація, зручна для iPhone; безпечна зона екрана (safe-area).
 - PWA: маніфест, service worker, встановлення на головний екран iPhone.
 - Приватний доступ для двох: код пари, окремі облікові дані, без спільного пароля в коді.
@@ -64,7 +65,7 @@ copy .env.example .env
 ```powershell
 wrangler d1 create min-min-min
 # скопіюйте отриманий database_id у wrangler.toml у поле database_id
-wrangler d1 migrations apply min-min-min --file=./d1/migrations/0001_initial.sql --local
+wrangler d1 migrations apply min-min-min --local
 ```
 
 5. Запустіть локально:
@@ -118,8 +119,9 @@ git push -u origin main
    - Build output directory: `dist`
    - Root directory: `/`
 4. У налаштуваннях Pages проєкту під’єднаніть базу D1 `min-min-min` (встановлена кроком вище) до прив’язки `DB`.
-5. У **Settings → Variables and Secrets** налаштуйте пару VAPID: `VAPID_PUBLIC_KEY` і `VAPID_PRIVATE_KEY`. Застосунок перевіряє, що вони відповідають одне одному.
-6. У **Settings → Functions** увімкніть Planned Routes, якщо потрібно.
+5. Застосуйте всі нові міграції до production-бази: `wrangler d1 migrations apply min-min-min --remote`.
+6. У **Settings → Variables and Secrets** налаштуйте пару VAPID: `VAPID_PUBLIC_KEY` і `VAPID_PRIVATE_KEY`. Застосунок перевіряє, що вони відповідають одне одному.
+7. У **Settings → Functions** увімкніть Planned Routes, якщо потрібно.
 
 Сайт буде доступний за адресою `https://min-min-min.<псевдонім>.pages.dev`.
 

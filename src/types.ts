@@ -20,6 +20,8 @@ export interface ShoppingItem {
   updatedAt: string;
 }
 
+export type MenuItem = ShoppingItem;
+
 export type MeOrHer = "me" | "her";
 
 export interface PushSubscription {
